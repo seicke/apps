@@ -1,0 +1,19 @@
+{
+  "name": "seicke-apps",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs --watch site",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@protomaps/basemaps": "^5.7.2",
+    "maplibre-gl": "^6.20.0",
+    "pmtiles": "^4.5.0"
+  }
+}
