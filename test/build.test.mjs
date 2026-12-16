@@ -5,12 +5,14 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DATE } from '../site/lichterfahrt-petershagen-2026/stops.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const build = (env) => {
   const out = mkdtempSync(join(tmpdir(), 'apps-build-'));
   const { LEGAL_EMAIL, ...rest } = process.env;
-  const res = spawnSync('node', ['scripts/build.mjs', '--out', out], { cwd: root, env: { ...rest, ...env }, encoding: 'utf8' });
+  // on the day of the drive, so the CI build contains the map
+  const res = spawnSync('node', ['scripts/build.mjs', '--out', out], { cwd: root, env: { ...rest, TODAY: DATE, ...env }, encoding: 'utf8' });
   return { out, res };
 };
 
@@ -114,6 +116,45 @@ test('pages: every page shows the favicon', () => {
   const { out } = build({ CI: 'true', LEGAL_EMAIL: 'test@example.org' });
   assert.match(readFileSync(join(out, 'favicon.svg'), 'utf8'), /^<svg /);
   for (const f of pages(out)) assert.match(readFileSync(join(out, f), 'utf8'), /<link rel="icon" href="\.\.\/favicon\.svg" type="image\/svg\+xml">/, f);
+});
+
+/** The day `offset` days from the day of the drive, YYYY-MM-DD */
+const day = (offset) => new Date(Date.parse(DATE) + offset * 86400000).toISOString().slice(0, 10);
+
+test('lichterfahrt: the CI build publishes the map only from 2 days before the drive to its day, else a forwarding page', () => {
+  const app = (env) => {
+    const { out, res } = build({ CI: 'true', LEGAL_EMAIL: 'test@example.org', ...env });
+    assert.equal(res.status, 0, res.stderr);
+    return join(out, 'lichterfahrt-petershagen-2026');
+  };
+  for (const today of [day(-2), day(0)]) assert.ok(existsSync(join(app({ TODAY: today }), 'map.pmtiles')), today);
+  for (const today of [day(-3), day(1)]) {
+    const dir = app({ TODAY: today });
+    assert.deepEqual(readdirSync(dir).sort(), ['index.html', 'og.png'], today);
+    assert.match(readFileSync(join(dir, 'index.html'), 'utf8'), /<meta http-equiv="refresh" content="0; url=https:\/\/seicke\.github\.io\/">/);
+  }
+  // locally always in full, so the dev server works on every day
+  assert.ok(existsSync(join(app({ CI: '', TODAY: day(-3) }), 'map.pmtiles')));
+});
+
+test('lichterfahrt: on the live site open only on the day of the drive and the two days before, else off to the blog', () => {
+  const { out } = build({ CI: 'true', LEGAL_EMAIL: 'test@example.org' });
+  const html = readFileSync(join(out, 'lichterfahrt-petershagen-2026/index.html'), 'utf8');
+  const gate = html.match(/<script>([^<]*seicke\.github\.io[^<]*)<\/script>/)[1];
+  // runs the page's script with a faked host and clock; returns where it sends the visitor, if anywhere
+  const visit = (hostname, days, time) => {
+    const now = Date.parse(`${day(days)}T${time}:00+01:00`);
+    class FakeDate extends Date { static now() { return now; } }
+    let target;
+    new Function('location', 'Date', gate)({ hostname, replace: (url) => { target = url; } }, FakeDate);
+    return target;
+  };
+  assert.equal(visit('seicke.github.io', -3, '23:59'), 'https://seicke.github.io/');
+  assert.equal(visit('seicke.github.io', -2, '00:00'), undefined);
+  assert.equal(visit('seicke.github.io', -1, '12:00'), undefined);
+  assert.equal(visit('seicke.github.io', 0, '23:59'), undefined);
+  assert.equal(visit('seicke.github.io', 1, '00:00'), 'https://seicke.github.io/');
+  assert.equal(visit('localhost', 5, '12:00'), undefined, 'dev server stays open');
 });
 
 test('calendar sheet: the place links to the Google Maps route to the start, the same target as the start marker', async () => {

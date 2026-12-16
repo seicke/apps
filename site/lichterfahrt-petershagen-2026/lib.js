@@ -79,6 +79,9 @@ export function dateTexts(date) {
   };
 }
 
+/** Days the map is open, YYYY-MM-DD: the day of the drive `date` and the two days before */
+export const openDays = (date) => [2, 1, 0].map((before) => new Date(Date.parse(date) - before * 86400000).toISOString().slice(0, 10));
+
 /** iPhone or iPad; an iPad asking for the desktop site reports itself as a Mac, but with a touch screen */
 export const isAppleDevice = ({ userAgent, maxTouchPoints }) => /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 

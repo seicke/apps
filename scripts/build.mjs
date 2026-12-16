@@ -1,5 +1,8 @@
 // Builds the site: copies site/ and the map libraries into dist/ and fills the placeholders {{NAME}} in the pages:
 // the contact e-mail and the date texts of the Lichterfahrt, from its DATE in stops.js.
+// The CI build publishes the Lichterfahrt map only on its open days (the day of the drive and the two before, German time);
+// on any other day only a page forwarding to the blog, plus the preview image. Locally the map is always built, for the dev server.
+// TODAY (YYYY-MM-DD) sets the day for that, for the tests.
 // The e-mail is never in the repository: it comes from LEGAL_EMAIL (environment, locally also .env).
 // In CI (CI=true) a missing LEGAL_EMAIL fails the build; locally a placeholder is used.
 // Usage: node scripts/build.mjs [--src site] [--out dist]
@@ -47,8 +50,30 @@ const emailHtml = () => {
 
 const app = (file) => import(pathToFileURL(resolve(src, 'lichterfahrt-petershagen-2026', file)).href);
 const { DATE } = await app('stops.js');
-const { dateTexts } = await app('lib.js');
-const vars = { EMAIL: emailHtml(), ...dateTexts(DATE) };
+const { dateTexts, openDays } = await app('lib.js');
+const vars = { EMAIL: emailHtml(), ...dateTexts(DATE), OPEN_DAYS: JSON.stringify(openDays(DATE)) };
+
+const today = env.TODAY ?? new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+if (ci && !openDays(DATE).includes(today)) {
+  const dir = join(out, 'lichterfahrt-petershagen-2026');
+  // og.png stays: the short link lfp26 shows it in link previews
+  for (const f of readdirSync(dir)) if (f !== 'og.png') rmSync(join(dir, f), { recursive: true });
+  writeFileSync(join(dir, 'index.html'), `<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <title>Lichterfahrt Petershagen</title>
+  <meta http-equiv="refresh" content="0; url=https://seicke.github.io/">
+</head>
+<body style="font-family: system-ui, sans-serif; padding: 2rem">
+  <p><a href="https://seicke.github.io/">Weiter zu seicke.github.io</a></p>
+</body>
+</html>
+`);
+}
 
 for (const file of readdirSync(out, { recursive: true }).filter((f) => f.endsWith('.html'))) {
   const path = join(out, file);

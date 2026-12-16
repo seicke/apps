@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as basemaps from '@protomaps/basemaps';
-import { alongRoute, buildStyle, dateTexts, isAppleDevice, routeBounds, routeLink, stopStates, timeText } from '../site/lichterfahrt-petershagen-2026/lib.js';
+import { alongRoute, buildStyle, dateTexts, isAppleDevice, openDays, routeBounds, routeLink, stopStates, timeText } from '../site/lichterfahrt-petershagen-2026/lib.js';
 import { DATE, STOPS } from '../site/lichterfahrt-petershagen-2026/stops.js';
 
 const ROUTE = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[8.9, 52.4], [8.95, 52.37]] } }] };
@@ -105,4 +105,9 @@ test('dateTexts: texts of the day for the pages, with the Advent Sunday', () => 
   assert.equal(dateTexts('2023-11-26').ADVENT, '', 'Sunday before Advent');
   assert.equal(dateTexts('2026-12-12').ADVENT, '', 'Saturday');
   assert.equal(dateTexts('2026-12-31').ADVENT, '', 'after Christmas');
+});
+
+test('openDays: the day of the drive and the two days before, also across a month and year', () => {
+  assert.deepEqual(openDays('2026-12-13'), ['2026-12-11', '2026-12-12', '2026-12-13']);
+  assert.deepEqual(openDays('2027-01-01'), ['2026-12-30', '2026-12-31', '2027-01-01']);
 });

@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex">
+  <!-- Open only on the day of the drive and the two days before (German time), off to the blog on any other day;
+       on the live site only, so the dev server, the tests and og-shot work on every day.
+       The daily CI build takes the map offline on those days too; this switches right at midnight, before the build runs. -->
+  <script>{
+    const today = new Date(Date.now()).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); // YYYY-MM-DD
+    if (location.hostname === 'seicke.github.io' && !{{OPEN_DAYS}}.includes(today)) location.replace('https://seicke.github.io/');
+  }</script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <title>Lichterfahrt Petershagen 2026 – Karte</title>
   <meta name="description" content="Strecke und geschätzte Zeiten der Lichterfahrt Petershagen am {{WEEKDAY}}, {{DATE_DE}}, Start 17:00 Uhr in Meßlingen.">

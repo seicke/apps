@@ -17,7 +17,7 @@ let server, chrome, base;
 before(async () => {
   if (skip) return;
   const out = mkdtempSync(join(tmpdir(), 'apps-layout-'));
-  const res = spawnSync('node', ['scripts/build.mjs', '--out', out], { cwd: root, env: { ...process.env, CI: 'true', LEGAL_EMAIL: 'test@example.org' }, encoding: 'utf8' });
+  const res = spawnSync('node', ['scripts/build.mjs', '--out', out], { cwd: root, env: { ...process.env, CI: 'true', LEGAL_EMAIL: 'test@example.org', TODAY: DATE }, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   const port = 45000 + Math.floor(Math.random() * 1000);
   server = spawn('node', ['scripts/serve.mjs', '--root', out, '--port', String(port)], { cwd: root });

@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Daily shortly after midnight German winter time (cron runs in UTC): the build puts the Lichterfahrt map
+  # online only on its open days and takes it offline again afterwards (see scripts/build.mjs)
+  schedule:
+    - cron: '5 23 * * *'
 
 permissions:
   contents: read
