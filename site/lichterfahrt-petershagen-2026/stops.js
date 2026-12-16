@@ -5,7 +5,7 @@
  * `address` (start/finish only) is the route target in Google Maps instead of the coordinates.
  * `side: "left"` puts the label left of the circle, where it would run off the eastern edge of the map.
  */
-/** Day of the drive; the times are local times in Germany on this day */
+/** Day of the drive, the only place it is set (the build fills it into the pages); the times are local times in Germany on this day */
 export const DATE = '2026-12-13';
 
 export const STOPS = [

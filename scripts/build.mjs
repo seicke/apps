@@ -1,9 +1,11 @@
-// Builds the site: copies site/ and the map libraries into dist/ and inserts the contact e-mail.
+// Builds the site: copies site/ and the map libraries into dist/ and fills the placeholders {{NAME}} in the pages:
+// the contact e-mail and the date texts of the Lichterfahrt, from its DATE in stops.js.
 // The e-mail is never in the repository: it comes from LEGAL_EMAIL (environment, locally also .env).
 // In CI (CI=true) a missing LEGAL_EMAIL fails the build; locally a placeholder is used.
 // Usage: node scripts/build.mjs [--src site] [--out dist]
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { parseEnv } from 'node:util';
 
 const args = process.argv.slice(2);
@@ -43,9 +45,18 @@ const emailHtml = () => {
   return `<span class="email" data-m="${code}">${escape(fallback)}</span>`;
 };
 
+const app = (file) => import(pathToFileURL(resolve(src, 'lichterfahrt-petershagen-2026', file)).href);
+const { DATE } = await app('stops.js');
+const { dateTexts } = await app('lib.js');
+const vars = { EMAIL: emailHtml(), ...dateTexts(DATE) };
+
 for (const file of readdirSync(out, { recursive: true }).filter((f) => f.endsWith('.html'))) {
   const path = join(out, file);
   const html = readFileSync(path, 'utf8');
-  if (html.includes('{{EMAIL}}')) writeFileSync(path, html.replaceAll('{{EMAIL}}', emailHtml()));
+  const filled = html.replace(/\{\{(\w+)\}\}/g, (tag, name) => {
+    if (!(name in vars)) throw new Error(`${file}: unknown placeholder ${tag}`);
+    return vars[name];
+  });
+  if (filled !== html) writeFileSync(path, filled);
 }
 console.log(`built ${out}/`);

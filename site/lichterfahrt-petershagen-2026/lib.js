@@ -58,6 +58,27 @@ export function stopStates(stops, date, now) {
   });
 }
 
+/**
+ * Texts of the drive's day `date` (YYYY-MM-DD) for the placeholders {{NAME}} the build fills into the pages,
+ * e.g. DATE_DE "13.12.2026", MONTH_YEAR "Dezember 2026", ADVENT " · 3. Advent" (empty on any other day).
+ */
+export function dateTexts(date) {
+  const day = new Date(`${date}T12:00:00Z`);
+  const de = (options) => day.toLocaleDateString('de-DE', { timeZone: 'UTC', ...options });
+  // the 4th Advent is the last Sunday before 25 December, the others a week apart each
+  const toXmasEve = (Date.UTC(day.getUTCFullYear(), 11, 24, 12) - day) / 86400000;
+  const advent = day.getUTCDay() === 0 && toXmasEve >= 0 && toXmasEve < 28 ? 4 - Math.floor(toXmasEve / 7) : 0;
+  return {
+    DATE: date,
+    DATE_DE: de({ day: '2-digit', month: '2-digit', year: 'numeric' }),
+    DAY: de({ day: 'numeric' }),
+    MONTH_YEAR: de({ month: 'long', year: 'numeric' }),
+    WEEKDAY: de({ weekday: 'long' }),
+    WEEKDAY_SHORT: de({ weekday: 'long' }).slice(0, 2),
+    ADVENT: advent ? ` · ${advent}. Advent` : '',
+  };
+}
+
 /** iPhone or iPad; an iPad asking for the desktop site reports itself as a Mac, but with a touch screen */
 export const isAppleDevice = ({ userAgent, maxTouchPoints }) => /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1);
 

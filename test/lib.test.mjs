@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as basemaps from '@protomaps/basemaps';
-import { alongRoute, buildStyle, isAppleDevice, routeBounds, routeLink, stopStates, timeText } from '../site/lichterfahrt-petershagen-2026/lib.js';
+import { alongRoute, buildStyle, dateTexts, isAppleDevice, routeBounds, routeLink, stopStates, timeText } from '../site/lichterfahrt-petershagen-2026/lib.js';
 import { DATE, STOPS } from '../site/lichterfahrt-petershagen-2026/stops.js';
 
 const ROUTE = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[8.9, 52.4], [8.95, 52.37]] } }] };
@@ -70,12 +70,12 @@ test('isAppleDevice: iPhone and iPad (also in desktop mode), not Android or a Ma
 });
 
 test('stopStates: before the start only the start is next, nothing passed', () => {
-  const states = stopStates(STOPS, DATE, Date.parse('2026-12-13T15:00:00+01:00'));
+  const states = stopStates(STOPS, DATE, Date.parse(`${DATE}T15:00:00+01:00`));
   assert.deepEqual(states, ['next', '', '', '', '', '', '', '', '', '', '']);
 });
 
 test('stopStates: on the way, stations passed more than 10 minutes ago are passed; the roundabout waits for its second pass', () => {
-  const at = (t) => stopStates(STOPS, DATE, Date.parse(`2026-12-13T${t}:00+01:00`));
+  const at = (t) => stopStates(STOPS, DATE, Date.parse(`${DATE}T${t}:00+01:00`));
   // 18:50: 1 to 6 passed, 7 comes again at 18:58, 8 (18:52) is next
   assert.deepEqual(at('18:50'), ['', 'passed', 'passed', 'passed', 'passed', 'passed', 'passed', '', 'next', '', '']);
   // 17:10: start left at 17:00 but returns at 19:32; station 1 (17:06) is behind, not yet passed; 2 is next
@@ -85,7 +85,7 @@ test('stopStates: on the way, stations passed more than 10 minutes ago are passe
 });
 
 test('stopStates: after the end everything is passed', () => {
-  assert.ok(stopStates(STOPS, DATE, Date.parse('2026-12-13T20:00:00+01:00')).every((s) => s === 'passed'));
+  assert.ok(stopStates(STOPS, DATE, Date.parse(`${DATE}T20:00:00+01:00`)).every((s) => s === 'passed'));
 });
 
 test('alongRoute: point and driving direction part of the way along the line', () => {
@@ -96,4 +96,13 @@ test('alongRoute: point and driving direction part of the way along the line', (
   const turn = alongRoute([[9, 52], [9.1, 52], [9.1, 51.9]], 7.5, 10);
   assert.ok(Math.abs(turn.bearing - 180) < 1, String(turn.bearing));
   assert.ok(Math.abs(alongRoute([[9, 52], [9.1, 52]], 5, 10).bearing - 90) < 1);
+});
+
+test('dateTexts: texts of the day for the pages, with the Advent Sunday', () => {
+  assert.deepEqual(dateTexts('2026-12-13'), { DATE: '2026-12-13', DATE_DE: '13.12.2026', DAY: '13', MONTH_YEAR: 'Dezember 2026', WEEKDAY: 'Sonntag', WEEKDAY_SHORT: 'So', ADVENT: ' · 3. Advent' });
+  assert.equal(dateTexts('2023-12-24').ADVENT, ' · 4. Advent');
+  assert.equal(dateTexts('2023-12-03').ADVENT, ' · 1. Advent');
+  assert.equal(dateTexts('2023-11-26').ADVENT, '', 'Sunday before Advent');
+  assert.equal(dateTexts('2026-12-12').ADVENT, '', 'Saturday');
+  assert.equal(dateTexts('2026-12-31').ADVENT, '', 'after Christmas');
 });

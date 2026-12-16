@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromePath, openChrome } from '../scripts/chrome.mjs';
+import { DATE } from '../site/lichterfahrt-petershagen-2026/stops.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const skip = chromePath ? false : 'kein Chrome gefunden (CHROME setzen)';
@@ -110,7 +111,7 @@ navigator.geolocation.watchPosition = (ok) => { window.__asked++; setTimeout(() 
 });
 
 test('time of day 18:50: stations 1 to 6 greyed out, 8 next, two direction arrows', { skip }, async () => {
-  const preload = `Date.now = () => Date.parse('2026-12-13T18:50:00+01:00');`;
+  const preload = `Date.now = () => Date.parse('${DATE}T18:50:00+01:00');`;
   const page = await chrome.page(base, { width: 390, height: 844, preload });
   try {
     await page.eval(READY);

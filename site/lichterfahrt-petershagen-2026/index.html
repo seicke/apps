@@ -6,13 +6,13 @@
   <meta name="robots" content="noindex">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <title>Lichterfahrt Petershagen 2026 – Karte</title>
-  <meta name="description" content="Strecke und geschätzte Zeiten der Lichterfahrt Petershagen am Sonntag, 13.12.2026, Start 17:00 Uhr in Meßlingen.">
+  <meta name="description" content="Strecke und geschätzte Zeiten der Lichterfahrt Petershagen am {{WEEKDAY}}, {{DATE_DE}}, Start 17:00 Uhr in Meßlingen.">
   <meta name="theme-color" content="#f8f7f4" media="(prefers-color-scheme: light)" data-scheme="light">
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" data-scheme="dark">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_DE">
   <meta property="og:title" content="Lichterfahrt Petershagen 2026 – Karte">
-  <meta property="og:description" content="So 13.12.2026, Start 17:00 Uhr in Meßlingen: Strecke, Stationen und geschätzte Zeiten.">
+  <meta property="og:description" content="{{WEEKDAY_SHORT}} {{DATE_DE}}, Start 17:00 Uhr in Meßlingen: Strecke, Stationen und geschätzte Zeiten.">
   <meta property="og:url" content="https://seicke.github.io/apps/lichterfahrt-petershagen-2026/">
   <meta property="og:image" content="https://seicke.github.io/apps/lichterfahrt-petershagen-2026/og.png">
   <meta property="og:image:width" content="1200">
@@ -29,11 +29,11 @@
   <!-- Date as a calendar sheet, top left over the map -->
   <header class="top cal-sheet">
     <h1 class="visually-hidden">Lichterfahrt Petershagen 2026</h1>
-    <div class="cal-month">Dezember 2026</div>
-    <div class="cal-date"><time datetime="2026-12-13"><span class="cal-day">13</span><span class="cal-weekday">Sonntag · 3. Advent</span></time></div>
+    <div class="cal-month">{{MONTH_YEAR}}</div>
+    <div class="cal-date"><time datetime="{{DATE}}"><span class="cal-day">{{DAY}}</span><span class="cal-weekday">{{WEEKDAY}}{{ADVENT}}</span></time></div>
     <a class="cal-place" href="https://www.google.com/maps/dir/?api=1&amp;destination=Wiese+GmbH+%26+Co.+KG+Fahrzeugbau+u.+Nutzfahrzeuge%2C+Auf+der+Tappenau+15%2C+32469+Petershagen" target="_blank" rel="noopener noreferrer">Wiese Fahrzeugbau, Meßlingen</a>
     <dl class="cal-times">
-      <div><dt>Abfahrt</dt><dd><time datetime="2026-12-13T17:00">17:00 Uhr</time></dd></div>
+      <div><dt>Abfahrt</dt><dd><time datetime="{{DATE}}T17:00">17:00 Uhr</time></dd></div>
       <div><dt>Rückkehr</dt><dd>19:30 Uhr</dd></div>
     </dl>
     <p class="cal-hint">Alle Zeiten geschätzt</p>
