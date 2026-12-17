@@ -2,9 +2,13 @@
 
 Kleine Online-Apps unter https://seicke.github.io/apps/, als statische Seiten auf GitHub Pages: ohne Cookies, ohne Tracking, ohne fremde Server.
 
-| App                                | Adresse                                | Kurzlink      |
-| ---------------------------------- | -------------------------------------- | ------------- |
-| Karte der Lichterfahrt Petershagen | `/apps/lichterfahrt-petershagen-2026/` | `/apps/lfp26` |
+## Übersicht
+
+Alle Apps, die online sind. Kommt eine App dazu, bekommt sie hier eine Zeile.
+
+| App                                | Adresse                                                     | Kurzlink                            |
+| ---------------------------------- | ----------------------------------------------------------- | ----------------------------------- |
+| Karte der Lichterfahrt Petershagen | https://seicke.github.io/apps/lichterfahrt-petershagen-2026 | https://seicke.github.io/apps/lfp26 |
 
 ## Lichterfahrt Petershagen 2026
 
